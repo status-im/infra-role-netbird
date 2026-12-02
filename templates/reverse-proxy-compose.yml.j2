@@ -19,6 +19,7 @@ services:
       NB_PROXY_DOMAIN:            '{{ netbird_proxy_domain | mandatory }}'
       NB_PROXY_LOG_LEVEL:         '{{ netbird_proxy_log_level }}'
       NB_PROXY_TOKEN:             '{{ netbird_proxy_token | mandatory }}'
+      NB_PROXY_DEBUG_ENDPOINT:    '{{ netbird_proxy_debug_enabled | to_json }}'
       NB_PROXY_PRIVATE:           '{{ netbird_proxy_private | to_json }}'
       NB_PROXY_ADDRESS:           '0.0.0.0:{{ netbird_proxy_https_port }}'
 {% if netbird_proxy_certs_path is defined %}

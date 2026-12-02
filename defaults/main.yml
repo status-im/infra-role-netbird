@@ -40,6 +40,7 @@ netbird_proxy_cont_path: '/docker/{{ netbird_proxy_cont_name }}'
 #netbird_proxy_token: ~
 #netbird_proxy_certs_path: ~
 netbird_proxy_log_level: 'info'
+netbird_proxy_debug_enabled: true
 netbird_proxy_private: true
 netbird_proxy_acme_certs_enabled: true
 netbird_proxy_http_port: 80
