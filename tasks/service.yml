@@ -1,32 +1,10 @@
 ---
-- name: Create NetBird systemd override directory
-  ansible.builtin.file:
-    path:  '/etc/systemd/system/netbird.service.d'
-    state: 'directory'
-    owner: 'root'
-    group: 'root'
-    mode:  '0o755'
-
-# Using NFTables conflicts with our firewall setup.
-- name: Switch NetBird firewall backend to IPTables
-  register: netbird_service_override
-  ansible.builtin.copy:
-    dest:  '/etc/systemd/system/netbird.service.d/firewall.conf'
-    owner: 'root'
-    group: 'root'
-    mode:  '0o644'
-    content: |
-      [Service]
-      Environment="NB_SKIP_NFTABLES_CHECK=true"
-
 - name: Enable and start NetBird service
   ansible.builtin.systemd_service:
     name:  '{{ netbird_service_name }}'
     enabled: true
     daemon_reload: true
-    state: >-
-      {{ "restarted" if netbird_service_override.changed
-         else "started" }}
+    state: 'started'
 
 - name: Check if Netbird is configured
   register: netbird_status_raw
