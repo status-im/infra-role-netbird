@@ -45,7 +45,7 @@ netbird_proxy_private: true
 netbird_proxy_acme_certs_enabled: true
 netbird_proxy_http_port: 80
 netbird_proxy_https_port: 443
-netbird_proxy_image: 'netbirdio/reverse-proxy:latest'
+netbird_proxy_image: 'netbirdio/reverse-proxy:0.85.0'
 
 # Consul service definition settings
 netbird_consul_service_name: 'netbird'
