@@ -1,0 +1,18 @@
+# Managed by Ansible role: infra-role-netbird
+port={{ netbird_internal_zone_listen_port }}
+listen-address={{ netbird_internal_zone_listen_host }}
+bind-interfaces
+no-resolv
+no-hosts
+no-poll
+cache-size=0
+log-facility=-
+local=/{{ netbird_internal_zone }}/
+{% for ip in netbird_internal_zone_ips %}
+address=/{{ netbird_internal_zone }}/{{ ip }}
+{% endfor %}
+{% for name, ips in netbird_internal_zone_records | dictsort %}
+{% for ip in ips %}
+address=/{{ name }}.{{ netbird_internal_zone }}/{{ ip }}
+{% endfor %}
+{% endfor %}

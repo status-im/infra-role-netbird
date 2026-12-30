@@ -1,0 +1,66 @@
+---
+- name: Require internal zone settings
+  ansible.builtin.assert:
+    that:
+      - netbird_internal_zone is defined
+      - netbird_internal_zone_ips | length > 0 or netbird_internal_zone_records | length > 0
+      - netbird_internal_zone_listen_host is match('^127\.')
+    fail_msg: Set netbird_internal_zone and its IPs, and listen on 127.0.0.1.
+
+# The dnsmasq package would also listen on port 53.
+- name: Install dnsmasq without service
+  ansible.builtin.apt:
+    name:  'dnsmasq-base'
+    state: 'present'
+
+- name: Configure dnsmasq
+  register: netbird_dnsmasq_conf
+  ansible.builtin.template:
+    src:   'dnsmasq.conf.j2'
+    dest:  '{{ netbird_internal_zone_conf_path }}'
+    owner: 'root'
+    group: 'root'
+    mode:  '0o644'
+    validate: '/usr/sbin/dnsmasq --test --conf-file=%s'
+
+- name: Create dnsmasq service
+  register: netbird_dnsmasq_unit
+  ansible.builtin.template:
+    src:   'dnsmasq.service.j2'
+    dest:  '/etc/systemd/system/{{ netbird_internal_zone_service_name }}.service'
+    owner: 'root'
+    group: 'root'
+    mode:  '0o644'
+
+- name: Enable and start dnsmasq
+  ansible.builtin.systemd_service:
+    name:  '{{ netbird_internal_zone_service_name }}'
+    enabled: true
+    daemon_reload: '{{ netbird_dnsmasq_unit.changed }}'
+    state: >-
+      {{ "restarted" if netbird_dnsmasq_conf.changed or netbird_dnsmasq_unit.changed
+         else "started" }}
+
+- name: Create systemd-resolved dns-delegate directory
+  ansible.builtin.file:
+    path:  '/etc/systemd/dns-delegate.d'
+    state: 'directory'
+    owner: 'root'
+    group: 'root'
+    mode:  '0o755'
+
+# Needs systemd 258 or newer.
+- name: Route internal zone to dnsmasq
+  register: netbird_resolved_delegate
+  ansible.builtin.template:
+    src:   'dnsmasq.dns-delegate.j2'
+    dest:  '{{ netbird_internal_zone_delegate_path }}'
+    owner: 'root'
+    group: 'root'
+    mode:  '0o644'
+
+- name: Restart systemd-resolved
+  when: netbird_resolved_delegate.changed
+  ansible.builtin.systemd_service:
+    name: 'systemd-resolved'
+    state: 'restarted'

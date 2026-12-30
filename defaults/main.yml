@@ -24,6 +24,19 @@ netbird_apt_repo_filename: 'netbird'
 netbird_systemd_resolved_host: '0.0.0.0'
 netbird_systemd_resolved_port: 153
 
+# Internal DNS Zone
+netbird_internal_zone_enabled: false
+#netbird_internal_zone: 'infra.example.org'
+# IPs for the apex and wildcard.
+netbird_internal_zone_ips: []
+# Names relative to the zone: { vault-api: ['10.0.0.1', '10.0.0.2'] }
+netbird_internal_zone_records: {}
+netbird_internal_zone_listen_host: '127.0.0.1'
+netbird_internal_zone_listen_port: 5353
+netbird_internal_zone_service_name: 'netbird-dnsmasq'
+netbird_internal_zone_conf_path: '/etc/netbird-dnsmasq.conf'
+netbird_internal_zone_delegate_path: '/etc/systemd/dns-delegate.d/netbird-internal-zone.dns-delegate'
+
 # Traffic Forwarding
 netbird_forwarding_enabled: false
 #netbird_forwarding_source_network: ~
