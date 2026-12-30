@@ -1,0 +1,5 @@
+# Managed by Ansible role: infra-role-netbird
+[Delegate]
+DNS={{ netbird_internal_zone_listen_host }}:{{ netbird_internal_zone_listen_port }}
+Domains=~{{ netbird_internal_zone }}
+DefaultRoute=no
